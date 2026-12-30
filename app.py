@@ -5,7 +5,7 @@ from flask import Flask, request, jsonify, render_template_string
 app = Flask(__name__)
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
 
 SYSTEM_PROMPT = """
 أنت مخرج ومؤلف محتوى محترف متخصص في ريلز فيسبوك ويوتيوب شورتس (9:16) بنبرة شخصية إيتاشي أوتشيها (عميقة، هادئة، حزينة، حكيمة، بدون صراخ أو مبالغة).
@@ -38,6 +38,7 @@ def generate_with_gemini(idea, duration):
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.8}
     }
+    last_err = ""
     for model in MODELS:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
@@ -45,9 +46,10 @@ def generate_with_gemini(idea, duration):
             if r.status_code == 200:
                 text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
                 return text, None
-        except Exception:
-            continue
-    return None, "تعذر الاتصال بـ Gemini API، تأكد من صحة المفتاح."
+            last_err = f"{model} ({r.status_code}): {r.text[:150]}"
+        except Exception as e:
+            last_err = str(e)
+    return None, f"خطأ Gemini: {last_err}"
 
 HTML = """
 <!DOCTYPE html>
