@@ -5,7 +5,7 @@ from flask import Flask, request, jsonify, render_template_string
 app = Flask(__name__)
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-pro", "gemini-2.5-flash"]
 
 SYSTEM_PROMPT = """
 أنت مخرج ومؤلف محتوى محترف متخصص في ريلز فيسبوك ويوتيوب شورتس (9:16) بنبرة شخصية إيتاشي أوتشيها (عميقة، هادئة، حزينة، حكيمة، بدون صراخ أو مبالغة).
